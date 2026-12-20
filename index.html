@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyatomic Ion Quiz</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --ink: #172337;
+      --muted: #64748b;
+      --line: #dce4ef;
+      --blue: #2357d8;
+      --blue-dark: #1944b2;
+      --soft-blue: #edf3ff;
+      --teal: #0e8a83;
+      --green: #137a4b;
+      --green-bg: #e9f8ef;
+      --red: #b8333b;
+      --red-bg: #fff0f0;
+      --shadow: 0 18px 48px rgba(31, 50, 80, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 16px 48px;
+      background: radial-gradient(circle at 10% 0%, #e6eeff 0, transparent 34%), var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(820px, 100%); margin: 0 auto; }
+    .topline { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .logo {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 13px; color: white; background: linear-gradient(145deg, #245ce0, #0e8a83);
+      font-size: 19px; font-weight: 800; box-shadow: 0 7px 18px rgba(35,87,216,.22);
+    }
+    h1 { margin: 0; font-size: clamp(23px, 4vw, 31px); letter-spacing: -.7px; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--card); border: 1px solid rgba(220,228,239,.9); border-radius: 22px;
+      padding: clamp(19px, 4vw, 30px); box-shadow: var(--shadow);
+    }
+    .stats { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+    .progress-label { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .score { color: var(--ink); font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .track { height: 8px; width: 100%; overflow: hidden; border-radius: 99px; background: #e9eef6; margin-bottom: 28px; }
+    .track-fill { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--teal)); transition: width .25s ease; }
+    .prompt-label { color: var(--blue); text-transform: uppercase; letter-spacing: 1.7px; font-size: 11px; font-weight: 800; }
+    .ion-name { margin: 8px 0 22px; font-size: clamp(30px, 6vw, 43px); font-weight: 780; letter-spacing: -1.1px; line-height: 1.12; }
+    .field-label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 750; }
+    .answer-input {
+      display: block; width: 100%; min-height: 58px; border: 2px solid var(--line); border-radius: 13px;
+      padding: 12px 15px; color: var(--ink); background: #fbfdff; outline: none;
+      font: 600 23px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .answer-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(35,87,216,.1); }
+    .answer-input:disabled { color: #536174; background: #f5f7fa; }
+    .helper { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .tools { margin-top: 23px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fbfcff; }
+    .tools-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 13px; }
+    .tools-heading strong { font-size: 13px; }
+    .tools-heading span { color: var(--muted); font-size: 11px; }
+    .key-group + .key-group { margin-top: 13px; }
+    .key-title { display: block; margin-bottom: 7px; color: #536174; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+    .keys { display: flex; flex-wrap: wrap; gap: 6px; }
+    .key {
+      min-width: 39px; min-height: 35px; padding: 6px 9px; border: 1px solid #d7e0ed; border-radius: 8px;
+      background: white; color: #24364f; cursor: pointer; font-size: 13px; font-weight: 750;
+      box-shadow: 0 1px 1px rgba(20,40,70,.03); transition: transform .08s, border-color .12s, background .12s;
+    }
+    .key:hover { border-color: #9db5eb; background: var(--soft-blue); }
+    .key:active { transform: translateY(1px); }
+    .key.charge { color: #075f5a; border-color: #b8e1dc; background: #f0fbf9; }
+    .key.utility { color: #536174; background: #f5f7fa; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    button { font: inherit; }
+    .primary, .secondary {
+      border: 0; border-radius: 11px; padding: 12px 18px; min-height: 45px; cursor: pointer;
+      font-size: 14px; font-weight: 750; transition: background .15s, transform .08s;
+    }
+    .primary { color: white; background: var(--blue); box-shadow: 0 7px 15px rgba(35,87,216,.17); }
+    .primary:hover { background: var(--blue-dark); }
+    .secondary { color: #34445d; background: #edf1f7; }
+    .secondary:hover { background: #e2e8f1; }
+    .primary:active, .secondary:active { transform: translateY(1px); }
+    .primary:disabled, .secondary:disabled, .key:disabled { opacity: .48; cursor: not-allowed; }
+    .feedback { margin-top: 17px; padding: 14px 15px; border-radius: 12px; font-size: 14px; line-height: 1.55; }
+    .feedback.good { color: var(--green); background: var(--green-bg); border: 1px solid #c8ebd5; }
+    .feedback.bad { color: var(--red); background: var(--red-bg); border: 1px solid #f4d0d0; }
+    .feedback strong { display: block; margin-bottom: 3px; }
+    .feedback .formula { font: 750 20px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .finish { text-align: center; padding: 12px 2px 2px; }
+    .finish-mark { width: 62px; height: 62px; display: grid; place-items: center; margin: 0 auto 16px; border-radius: 19px; color: var(--blue); background: var(--soft-blue); font-size: 28px; font-weight: 900; }
+    .finish h2 { margin: 0; font-size: 27px; }
+    .final-score { margin: 10px 0 4px; font-size: 43px; font-weight: 850; letter-spacing: -1.5px; }
+    .finish-note { color: var(--muted); font-size: 14px; }
+    .missed { margin: 23px 0 0; text-align: left; }
+    .missed h3 { margin: 0 0 10px; font-size: 14px; }
+    .missed-list { display: grid; gap: 7px; }
+    .missed-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 13px; }
+    .missed-item strong { font-weight: 700; }
+    .missed-item code { font-size: 14px; font-weight: 750; }
+    .hidden { display: none !important; }
+    .footer-note { margin: 15px 4px 0; color: #7c899b; text-align: center; font-size: 11px; }
+    @media (max-width: 520px) {
+      body { padding: 20px 11px 32px; }
+      .card { border-radius: 17px; }
+      .tools { padding: 13px; }
+      .key { min-width: 35px; }
+      .actions button { flex: 1 1 130px; }
+      .stats { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <div class="logo">μ</div>
+      <div>
+        <h1>Polyatomic Ion Quiz</h1>
+        <p class="subtitle">Name → Formula · 20 ions from your Green Sheet</p>
+      </div>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <div id="quiz-area">
+        <div class="stats">
+          <span class="progress-label" id="progress-label">Question 1 of 20</span>
+          <span class="score" id="score-label">Correct: 0</span>
+        </div>
+        <div class="track"><div class="track-fill" id="progress-fill"></div></div>
+
+        <div class="prompt-label">Write the chemical formula for</div>
+        <div class="ion-name" id="ion-name">Ammonium</div>
+
+        <label class="field-label" for="answer">Your formula</label>
+        <input id="answer" class="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the formula here…" />
+        <p class="helper">Type element symbols normally. Use the buttons below for subscripts, superscripts, and charges.</p>
+
+        <div class="tools">
+          <div class="tools-heading">
+            <strong>Formula buttons</strong>
+            <span>Inserted at your cursor position</span>
+          </div>
+          <div class="key-group">
+            <span class="key-title">Base numbers</span>
+            <div class="keys" id="base-keys"></div>
+          </div>
+          <div class="key-group">
+            <span class="key-title">Subscript numbers</span>
+            <div class="keys" id="sub-keys"></div>
+          </div>
+          <div class="key-group">
+            <span class="key-title">Superscript numbers</span>
+            <div class="keys" id="super-keys"></div>
+          </div>
+          <div class="key-group">
+            <span class="key-title">Ion charge</span>
+            <div class="keys" id="charge-keys"></div>
+          </div>
+          <div class="key-group">
+            <span class="key-title">Edit</span>
+            <div class="keys">
+              <button class="key utility" id="delete-key" type="button">⌫ Delete</button>
+              <button class="key utility" id="clear-key" type="button">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="check-button" type="button">Check answer</button>
+          <button class="secondary" id="skip-button" type="button">Skip</button>
+          <button class="secondary hidden" id="next-button" type="button">Next ion →</button>
+        </div>
+        <div id="feedback" class="feedback hidden"></div>
+      </div>
+
+      <div id="finish-area" class="finish hidden">
+        <div class="finish-mark">✓</div>
+        <h2>Quiz complete!</h2>
+        <div class="final-score" id="final-score">0 / 20</div>
+        <div class="finish-note" id="final-note">You finished all 20 ions.</div>
+        <div class="missed hidden" id="missed-area">
+          <h3>Review these ions</h3>
+          <div class="missed-list" id="missed-list"></div>
+        </div>
+        <div class="actions" style="justify-content:center;">
+          <button class="primary" id="retry-button" type="button">Restart all 20</button>
+          <button class="secondary hidden" id="retry-missed-button" type="button">Practice missed ions</button>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note">The quiz uses only the 20 polyatomic ions listed on your uploaded Green Sheet.</p>
+  </main>
+
+  <script>
+    // Formulas follow the charge magnitudes shown on the uploaded sheet.
+    const IONS = [
+      { name: "Ammonium", formula: "NH₄¹⁺" },
+      { name: "Acetate", formula: "C₂H₃O₂¹⁻" },
+      { name: "Bicarbonate", formula: "HCO₃¹⁻" },
+      { name: "Carbonate", formula: "CO₃²⁻" },
+      { name: "Cyanide", formula: "CN¹⁻" },
+      { name: "Chromate", formula: "CrO₄²⁻" },
+      { name: "Dichromate", formula: "Cr₂O₇²⁻" },
+      { name: "Oxalate", formula: "C₂O₄²⁻" },
+      { name: "Perchlorate", formula: "ClO₄¹⁻" },
+      { name: "Chlorate", formula: "ClO₃¹⁻" },
+      { name: "Chlorite", formula: "ClO₂¹⁻" },
+      { name: "Hypochlorite", formula: "ClO¹⁻" },
+      { name: "Hydroxide", formula: "OH¹⁻" },
+      { name: "Nitrate", formula: "NO₃¹⁻" },
+      { name: "Nitrite", formula: "NO₂¹⁻" },
+      { name: "Permanganate", formula: "MnO₄¹⁻" },
+      { name: "Sulfate", formula: "SO₄²⁻" },
+      { name: "Sulfite", formula: "SO₃²⁻" },
+      { name: "Phosphate", formula: "PO₄³⁻" },
+      { name: "Phosphite", formula: "PO₃³⁻" }
+    ];
+
+    const SUB = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
+    const SUPER = ["⁰", "¹", "²", "³", "⁴", "⁵", "⁶", "⁷", "⁸", "⁹"];
+    const answerEl = document.getElementById("answer");
+    const feedbackEl = document.getElementById("feedback");
+    let quizItems = [];
+    let currentIndex = 0;
+    let correctCount = 0;
+    let missedItems = [];
+    let answered = false;
+    let savedStart = 0;
+    let savedEnd = 0;
+
+    function rememberCaret() {
+      if (document.activeElement === answerEl) {
+        savedStart = answerEl.selectionStart ?? answerEl.value.length;
+        savedEnd = answerEl.selectionEnd ?? savedStart;
+      }
+    }
+    ["click", "keyup", "select", "input", "blur"].forEach(eventName => {
+      answerEl.addEventListener(eventName, rememberCaret);
+    });
+
+    function insertAtCursor(text) {
+      if (answered) return;
+      const start = Math.min(savedStart, answerEl.value.length);
+      const end = Math.min(Math.max(savedEnd, start), answerEl.value.length);
+      answerEl.focus();
+      answerEl.setRangeText(text, start, end, "end");
+      savedStart = savedEnd = start + text.length;
+      answerEl.setSelectionRange(savedStart, savedEnd);
+    }
+
+    function makeDigitKeys(containerId, values, labelPrefix, cssClass = "", shownDigits = null) {
+      const container = document.getElementById(containerId);
+      values.forEach((value, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `key ${cssClass}`.trim();
+        const shownDigit = shownDigits ? shownDigits[index] : index;
+        button.textContent = `${labelPrefix} ${shownDigit}`;
+        button.setAttribute("aria-label", `Insert ${labelPrefix.toLowerCase()} ${shownDigit}`);
+        button.addEventListener("click", () => insertAtCursor(value));
+        container.appendChild(button);
+      });
+    }
+    makeDigitKeys("base-keys", "0123456789".split(""), "Base");
+    makeDigitKeys("sub-keys", SUB, "Sub");
+    makeDigitKeys("super-keys", [SUPER[1], SUPER[2], SUPER[3]], "Super", "", [1, 2, 3]);
+
+    const chargeContainer = document.getElementById("charge-keys");
+    [
+      { label: "⁺ Plus", value: "⁺", aria: "Insert positive charge" },
+      { label: "⁻ Minus", value: "⁻", aria: "Insert negative charge" }
+    ].forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "key charge";
+      button.textContent = item.label;
+      button.setAttribute("aria-label", item.aria);
+      button.addEventListener("click", () => insertAtCursor(item.value));
+      chargeContainer.appendChild(button);
+    });
+
+    document.getElementById("delete-key").addEventListener("click", () => {
+      if (answered) return;
+      let start = Math.min(savedStart, answerEl.value.length);
+      let end = Math.min(Math.max(savedEnd, start), answerEl.value.length);
+      if (start === end && start > 0) start -= 1;
+      answerEl.focus();
+      answerEl.setRangeText("", start, end, "end");
+      savedStart = savedEnd = start;
+      answerEl.setSelectionRange(start, start);
+    });
+    document.getElementById("clear-key").addEventListener("click", () => {
+      if (answered) return;
+      answerEl.value = "";
+      savedStart = savedEnd = 0;
+      answerEl.focus();
+    });
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function flattenFormula(value) {
+      const map = {
+        "₀":"0", "₁":"1", "₂":"2", "₃":"3", "₄":"4", "₅":"5", "₆":"6", "₇":"7", "₈":"8", "₉":"9",
+        "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9",
+        "⁺":"+", "⁻":"-", "−":"-"
+      };
+      return value.replace(/[₀-₉⁰-⁹⁺⁻−]/g, ch => map[ch]).replace(/\s+/g, "").trim();
+    }
+
+    function acceptedAnswers(formula) {
+      const flat = flattenFormula(formula);
+      const noMagnitudeOne = flat.replace(/1([+-])$/, "$1");
+      return new Set([flat, noMagnitudeOne]);
+    }
+
+    function updateProgress() {
+      document.getElementById("progress-label").textContent = `Question ${currentIndex + 1} of ${quizItems.length}`;
+      document.getElementById("score-label").textContent = `Correct: ${correctCount}`;
+      document.getElementById("progress-fill").style.width = `${(currentIndex / quizItems.length) * 100}%`;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = quizItems[currentIndex];
+      document.getElementById("ion-name").textContent = item.name;
+      answerEl.disabled = false;
+      answerEl.value = "";
+      answerEl.placeholder = "Type the formula here…";
+      savedStart = savedEnd = 0;
+      feedbackEl.className = "feedback hidden";
+      feedbackEl.textContent = "";
+      document.getElementById("check-button").classList.remove("hidden");
+      document.getElementById("check-button").disabled = false;
+      document.getElementById("skip-button").classList.remove("hidden");
+      document.getElementById("next-button").classList.add("hidden");
+      document.querySelectorAll(".key").forEach(button => button.disabled = false);
+      updateProgress();
+      answerEl.focus();
+    }
+
+    function checkAnswer(wasSkipped = false) {
+      if (answered) return;
+      const item = quizItems[currentIndex];
+      const typed = answerEl.value;
+      const valid = !wasSkipped && acceptedAnswers(item.formula).has(flattenFormula(typed));
+      answered = true;
+      if (valid) correctCount++;
+      else missedItems.push({ ...item, typed: wasSkipped ? "Skipped" : (typed.trim() || "No answer") });
+
+      answerEl.disabled = true;
+      document.querySelectorAll(".key").forEach(button => button.disabled = true);
+      document.getElementById("check-button").classList.add("hidden");
+      document.getElementById("skip-button").classList.add("hidden");
+      document.getElementById("next-button").classList.remove("hidden");
+      document.getElementById("next-button").textContent = currentIndex === quizItems.length - 1 ? "See results →" : "Next ion →";
+
+      feedbackEl.className = `feedback ${valid ? "good" : "bad"}`;
+      if (valid) {
+        feedbackEl.innerHTML = `<strong>Correct!</strong><span class="formula">${item.formula}</span>`;
+      } else {
+        feedbackEl.innerHTML = `<strong>${wasSkipped ? "Skipped." : "Not quite."} The correct formula is:</strong><span class="formula">${item.formula}</span>`;
+      }
+      document.getElementById("score-label").textContent = `Correct: ${correctCount}`;
+    }
+
+    function finishQuiz() {
+      document.getElementById("quiz-area").classList.add("hidden");
+      document.getElementById("finish-area").classList.remove("hidden");
+      document.getElementById("final-score").textContent = `${correctCount} / ${quizItems.length}`;
+      const percent = Math.round((correctCount / quizItems.length) * 100);
+      document.getElementById("final-note").textContent = `${percent}% correct · ${missedItems.length} to review`;
+      const missedArea = document.getElementById("missed-area");
+      const missedList = document.getElementById("missed-list");
+      missedList.innerHTML = "";
+      if (missedItems.length) {
+        missedArea.classList.remove("hidden");
+        missedItems.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "missed-item";
+          const name = document.createElement("strong");
+          name.textContent = item.name;
+          const formula = document.createElement("code");
+          formula.textContent = item.formula;
+          row.append(name, formula);
+          missedList.appendChild(row);
+        });
+        document.getElementById("retry-missed-button").classList.remove("hidden");
+      } else {
+        missedArea.classList.add("hidden");
+        document.getElementById("retry-missed-button").classList.add("hidden");
+      }
+      document.getElementById("progress-fill").style.width = "100%";
+    }
+
+    function nextQuestion() {
+      if (currentIndex < quizItems.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function startQuiz(items = IONS) {
+      quizItems = shuffle(items);
+      currentIndex = 0;
+      correctCount = 0;
+      missedItems = [];
+      document.getElementById("finish-area").classList.add("hidden");
+      document.getElementById("quiz-area").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    document.getElementById("check-button").addEventListener("click", () => checkAnswer(false));
+    document.getElementById("skip-button").addEventListener("click", () => checkAnswer(true));
+    document.getElementById("next-button").addEventListener("click", nextQuestion);
+    document.getElementById("retry-button").addEventListener("click", () => startQuiz(IONS));
+    document.getElementById("retry-missed-button").addEventListener("click", () => startQuiz(missedItems));
+    answerEl.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !answered) checkAnswer(false);
+    });
+
+    startQuiz();
+  </script>
+</body>
+</html>
